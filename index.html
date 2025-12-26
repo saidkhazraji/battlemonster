@@ -5,35 +5,147 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Monster Hunt Pixel</title>
     <style>
+        /* RESET STYLES */
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
-            touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
         }
-        
-        body {
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
             font-family: 'Courier New', monospace;
             background: #1a1a2e;
-            color: #fff;
-            overflow: hidden;
-            width: 100vw;
-            height: 100vh;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
+            color: white;
+            position: fixed;
         }
-        
+
+        /* CONTAINER UTAMA */
         #game-container {
             width: 100%;
             height: 100%;
-            position: relative;
             max-width: 500px;
             margin: 0 auto;
-            background: #0f3460;
+            position: relative;
+            background: linear-gradient(135deg, #0f3460 0%, #16213e 100%);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
         }
-        
-        /* Layar Utama */
+
+        /* HEADER */
+        .header {
+            background: linear-gradient(90deg, #16213e 0%, #e94560 100%);
+            padding: 15px 10px;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: white;
+            border-bottom: 4px solid #2ecc71;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+            z-index: 10;
+            position: relative;
+        }
+
+        /* AREA UTAMA GAME */
+        .game-area {
+            flex: 1;
+            padding: 15px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            background: rgba(23, 25, 35, 0.95);
+            margin: 10px;
+            border-radius: 15px;
+            border: 3px solid #394867;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* FOOTER TOMBOL */
+        .footer-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 15px;
+            background: rgba(22, 33, 62, 0.95);
+            border-top: 4px solid #e94560;
+            border-radius: 20px 20px 0 0;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+            min-height: 140px;
+        }
+
+        /* STYLE TOMBOL */
+        .btn {
+            background: linear-gradient(145deg, #e94560, #c73659);
+            border: none;
+            color: white;
+            padding: 18px 5px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+            box-shadow: 0 6px 0 #8a253e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 65px;
+            touch-action: manipulation;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #8a253e;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(255,255,255,0.1);
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .btn:active::after {
+            opacity: 1;
+        }
+
+        .btn-secondary {
+            background: linear-gradient(145deg, #394867, #283149);
+            box-shadow: 0 6px 0 #1a2538;
+        }
+
+        .btn-secondary:active {
+            box-shadow: 0 2px 0 #1a2538;
+        }
+
+        .btn-success {
+            background: linear-gradient(145deg, #2ecc71, #27ae60);
+            box-shadow: 0 6px 0 #196f3d;
+        }
+
+        .btn-success:active {
+            box-shadow: 0 2px 0 #196f3d;
+        }
+
+        /* LAYAR SCREENS */
         .screen {
             position: absolute;
             top: 0;
@@ -42,414 +154,522 @@
             height: 100%;
             display: none;
             flex-direction: column;
-            padding: 10px;
+            overflow: hidden;
         }
-        
-        .active {
+
+        .screen.active {
             display: flex !important;
         }
-        
-        /* Header */
-        .header {
-            background: #16213e;
-            padding: 15px;
-            border-bottom: 4px solid #e94560;
-            text-align: center;
-            border-radius: 10px;
-            margin-bottom: 10px;
-            font-size: 1.5em;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
-        }
-        
-        /* Area Game */
-        .game-area {
-            flex: 1;
-            background: rgba(23, 25, 35, 0.9);
-            border-radius: 10px;
-            padding: 15px;
-            margin-bottom: 10px;
-            overflow-y: auto;
-            border: 3px solid #394867;
-        }
-        
-        /* Tombol */
-        .btn {
-            background: linear-gradient(145deg, #e94560, #c73659);
-            border: none;
-            color: white;
-            padding: 15px 10px;
-            margin: 8px 0;
-            border-radius: 10px;
-            font-family: 'Courier New', monospace;
-            font-size: 1.1em;
-            font-weight: bold;
-            cursor: pointer;
-            transition: all 0.2s;
-            text-align: center;
-            box-shadow: 0 4px 0 #8a253e;
-            min-height: 60px;
+
+        /* MAP SCREEN KHUSUS */
+        #map-screen .game-area {
+            padding: 10px;
             display: flex;
-            align-items: center;
-            justify-content: center;
+            flex-direction: column;
+            height: calc(100% - 180px);
         }
-        
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: 0 0px 0 #8a253e;
-        }
-        
-        .btn-secondary {
-            background: linear-gradient(145deg, #394867, #283149);
-            box-shadow: 0 4px 0 #1a2538;
-        }
-        
-        .btn-success {
-            background: linear-gradient(145deg, #2ecc71, #27ae60);
-            box-shadow: 0 4px 0 #196f3d;
-        }
-        
-        /* Grid Monster */
-        .monster-grid {
+
+        .stats-bar {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             gap: 10px;
-            padding: 10px;
-        }
-        
-        .monster-card {
-            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            background: rgba(0,0,0,0.4);
             border-radius: 10px;
-            padding: 10px;
-            text-align: center;
+            margin-bottom: 15px;
             border: 2px solid #e94560;
-            transition: transform 0.2s;
+            flex-shrink: 0;
         }
-        
-        .monster-card:active {
-            transform: scale(0.95);
+
+        .stat-item {
+            text-align: center;
+            padding: 8px;
+            background: rgba(22, 33, 62, 0.8);
+            border-radius: 8px;
+            border: 2px solid #394867;
         }
-        
-        .monster-img {
-            width: 64px;
-            height: 64px;
-            margin: 0 auto;
-            background: #16213e;
-            border-radius: 50%;
-            border: 3px solid #394867;
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #2ecc71;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #ccc;
+            margin-top: 5px;
+        }
+
+        /* MAP GRID */
+        #map-display {
+            flex: 1;
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            gap: 8px;
+            padding: 5px;
+            overflow: hidden;
+            min-height: 300px;
+        }
+
+        .map-tile {
+            background: linear-gradient(145deg, #1a2538, #283149);
+            border-radius: 10px;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
+            font-size: 2.2rem;
+            border: 3px solid #394867;
+            transition: all 0.3s;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            aspect-ratio: 1 / 1;
+            min-height: 50px;
         }
-        
-        /* Battle Screen */
-        #battle-display {
-            height: 60%;
-            position: relative;
+
+        .map-tile:active {
+            transform: scale(0.95);
         }
-        
-        .enemy-area, .player-area {
-            position: absolute;
-            width: 100%;
-            padding: 20px;
+
+        .map-tile.active {
+            background: linear-gradient(145deg, #e94560, #c73659);
+            border-color: #ff6b8b;
+            animation: pulse 2s infinite;
+            box-shadow: 0 0 20px rgba(233, 69, 96, 0.7);
         }
-        
-        .enemy-area {
-            top: 0;
-            text-align: right;
+
+        /* MONSTER GRID */
+        .monster-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            padding: 10px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            flex: 1;
         }
-        
-        .player-area {
-            bottom: 0;
-        }
-        
-        .monster-battle {
-            background: rgba(0,0,0,0.5);
+
+        .monster-card {
+            background: linear-gradient(145deg, #1a2538, #283149);
             border-radius: 15px;
             padding: 15px;
-            border: 4px solid;
-            display: inline-block;
+            text-align: center;
+            border: 3px solid #e94560;
+            transition: all 0.3s;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
         }
-        
-        .enemy-monster {
-            border-color: #e94560;
-        }
-        
-        .player-monster {
+
+        .monster-card:active {
+            transform: scale(0.95);
             border-color: #2ecc71;
         }
-        
+
+        .monster-img {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(145deg, #16213e, #1a2538);
+            border-radius: 50%;
+            border: 4px solid #394867;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        /* BATTLE SCREEN */
+        #battle-screen .game-area {
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            height: calc(100% - 180px);
+        }
+
+        .battle-area {
+            flex: 1;
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .enemy-area {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            text-align: right;
+        }
+
+        .player-area {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+        }
+
+        .monster-battle {
+            background: rgba(0,0,0,0.7);
+            border-radius: 20px;
+            padding: 20px;
+            border: 5px solid;
+            display: inline-block;
+            min-width: 180px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.5);
+        }
+
+        .enemy-monster {
+            border-color: #e94560;
+            background: linear-gradient(145deg, #2d132c, #801336);
+        }
+
+        .player-monster {
+            border-color: #2ecc71;
+            background: linear-gradient(145deg, #1b4332, #2d6a4f);
+        }
+
         .hp-bar {
             width: 100%;
-            height: 20px;
+            height: 25px;
             background: #333;
-            border-radius: 10px;
+            border-radius: 12px;
             overflow: hidden;
             margin: 10px 0;
-            border: 2px solid #000;
+            border: 3px solid #000;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5);
         }
-        
+
         .hp-fill {
             height: 100%;
-            transition: width 0.5s;
+            transition: width 0.5s ease-out;
         }
-        
+
         .enemy-hp {
             background: linear-gradient(to right, #e94560, #ff6b8b);
         }
-        
+
         .player-hp {
             background: linear-gradient(to right, #2ecc71, #27ae60);
         }
-        
-        /* Battle Menu */
+
+        /* BATTLE MENU */
         #battle-menu {
-            height: 40%;
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
+            gap: 12px;
             padding: 10px;
+            background: rgba(0,0,0,0.4);
+            border-radius: 15px;
+            border: 3px solid #394867;
+            flex-shrink: 0;
         }
-        
-        /* Map */
-        #map-display {
-            display: grid;
-            grid-template-columns: repeat(5, 1fr);
-            gap: 5px;
-            height: 70%;
-        }
-        
-        .map-tile {
-            background: rgba(255,255,255,0.1);
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            min-height: 60px;
-        }
-        
-        .map-tile.active {
-            background: rgba(233, 69, 96, 0.3);
-            border: 2px solid #e94560;
-        }
-        
-        /* Stats */
-        .stats-bar {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px;
-            background: rgba(0,0,0,0.3);
-            border-radius: 10px;
-            margin-bottom: 10px;
-        }
-        
-        .stat-item {
-            text-align: center;
-        }
-        
-        .stat-value {
-            font-size: 1.5em;
-            font-weight: bold;
-            color: #e94560;
-        }
-        
-        /* Responsive */
-        @media (max-width: 500px) {
-            .btn {
-                padding: 12px 8px;
-                font-size: 1em;
-                min-height: 50px;
-            }
-            
-            .monster-grid {
-                grid-template-columns: repeat(2, 1fr);
-            }
-        }
-        
-        /* Animasi */
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            25% { transform: translateX(-10px); }
-            75% { transform: translateX(10px); }
-        }
-        
-        @keyframes capture {
+
+        /* ANIMATIONS */
+        @keyframes pulse {
             0% { transform: scale(1); }
-            50% { transform: scale(1.2); }
+            50% { transform: scale(1.05); }
             100% { transform: scale(1); }
         }
-        
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-15px); }
+            75% { transform: translateX(15px); }
+        }
+
+        @keyframes capture {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
         .shake {
-            animation: shake 0.5s;
+            animation: shake 0.5s ease-in-out;
         }
-        
+
         .capture {
-            animation: capture 1s;
+            animation: capture 1s ease-in-out;
         }
-        
-        /* Scrollbar */
+
+        /* MESSAGE BOX */
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0,0,0,0.95);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            border: 4px solid #e94560;
+            z-index: 1000;
+            text-align: center;
+            max-width: 90%;
+            font-weight: bold;
+            font-size: 1.2rem;
+            box-shadow: 0 0 30px rgba(233, 69, 96, 0.7);
+            animation: pulse 1s infinite;
+        }
+
+        /* SCROLLBAR STYLING */
         ::-webkit-scrollbar {
-            width: 8px;
+            width: 10px;
         }
-        
+
         ::-webkit-scrollbar-track {
             background: #16213e;
-            border-radius: 4px;
+            border-radius: 5px;
         }
-        
+
         ::-webkit-scrollbar-thumb {
-            background: #e94560;
-            border-radius: 4px;
+            background: linear-gradient(#e94560, #c73659);
+            border-radius: 5px;
+        }
+
+        /* RESPONSIVE FOR SMALL PHONES */
+        @media (max-height: 700px) {
+            .btn {
+                padding: 14px 5px;
+                font-size: 1rem;
+                min-height: 55px;
+            }
+            
+            .footer-buttons {
+                min-height: 120px;
+                padding: 10px;
+            }
+            
+            .monster-card {
+                min-height: 120px;
+                padding: 10px;
+            }
+            
+            .monster-img {
+                width: 60px;
+                height: 60px;
+                font-size: 2rem;
+            }
+        }
+
+        @media (max-width: 350px) {
+            .monster-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .map-tile {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                font-size: 0.9rem;
+                padding: 12px 5px;
+            }
         }
     </style>
 </head>
 <body>
     <div id="game-container">
-        <!-- Layar Start -->
+        <!-- START SCREEN -->
         <div id="start-screen" class="screen active">
             <div class="header">
                 🐉 MONSTER HUNT PIXEL 🐉
             </div>
             <div class="game-area">
-                <div style="text-align: center; padding: 40px 20px;">
-                    <div style="font-size: 48px; margin-bottom: 20px;">🎮</div>
-                    <h2>Tangkap Monster!</h2>
-                    <p style="margin: 20px 0; color: #ccc;">
-                        Jelajahi dunia, tangkap monster, dan bertarung!
+                <div style="text-align: center; padding: 30px 20px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                    <div style="font-size: 4rem; margin-bottom: 20px; text-shadow: 0 0 20px #e94560;">🎮</div>
+                    <h1 style="color: #2ecc71; margin-bottom: 15px;">MONSTER HUNT</h1>
+                    <p style="margin: 15px 0; color: #ccc; font-size: 1.1rem;">
+                        Jelajahi dunia pixel, tangkap monster unik, dan buat tim terkuat!
                     </p>
-                    <p style="color: #e94560; font-weight: bold;">
-                        ⚠️ Hati-hati! Kalah = Monster hilang!
+                    <div style="background: rgba(233, 69, 96, 0.2); padding: 15px; border-radius: 10px; margin: 20px 0; border: 2px solid #e94560;">
+                        <p style="color: #ff6b8b; font-weight: bold; font-size: 1.1rem;">
+                            ⚠️ PERINGATAN: Jika kalah bertarung, monster akan hilang!
+                        </p>
+                    </div>
+                    <p style="color: #2ecc71; margin-top: 20px;">
+                        Maksimal: 50 Monster
                     </p>
                 </div>
             </div>
-            <button class="btn" onclick="startGame()">MULAI PERMAINAN</button>
-            <button class="btn btn-secondary" onclick="showScreen('load-screen')">LANJUTKAN</button>
+            <div class="footer-buttons">
+                <button class="btn" onclick="startGame()">
+                    🎮 MULAI BARU
+                </button>
+                <button class="btn btn-secondary" onclick="loadGame(); showScreen('load-screen')">
+                    📂 LANJUTKAN
+                </button>
+            </div>
         </div>
 
-        <!-- Layar Load -->
+        <!-- LOAD/COLLECTION SCREEN -->
         <div id="load-screen" class="screen">
             <div class="header">
-                ⚡ TIM MONSTER ⚡
+                ⚡ KOLEKSI MONSTER ⚡
             </div>
             <div class="game-area">
+                <div style="padding: 10px; background: rgba(0,0,0,0.3); border-radius: 10px; margin-bottom: 10px;">
+                    <div style="display: flex; justify-content: space-between; font-size: 0.9rem;">
+                        <span>Total: <span id="total-monsters" style="color: #2ecc71;">0</span>/50</span>
+                        <span>Bola: <span id="ball-count-header" style="color: #e94560;">0</span></span>
+                    </div>
+                </div>
                 <div id="monster-list" class="monster-grid">
-                    <!-- Monster akan dimuat di sini -->
+                    <!-- Monster akan dimuat disini -->
                 </div>
             </div>
-            <button class="btn btn-secondary" onclick="showScreen('start-screen')">KEMBALI</button>
-            <button class="btn" onclick="enterMap()">JELAJAHI</button>
+            <div class="footer-buttons">
+                <button class="btn btn-secondary" onclick="showScreen('start-screen')">
+                    🔙 KEMBALI
+                </button>
+                <button class="btn" onclick="enterMap()">
+                    🗺️ JELAJAHI DUNIA
+                </button>
+            </div>
         </div>
 
-        <!-- Layar Map -->
+        <!-- MAP SCREEN -->
         <div id="map-screen" class="screen">
             <div class="header">
                 🗺️ PETA DUNIA 🗺️
             </div>
-            <div class="stats-bar">
-                <div class="stat-item">
-                    <div>BOLA</div>
-                    <div class="stat-value" id="ball-count">5</div>
-                </div>
-                <div class="stat-item">
-                    <div>MONSTER</div>
-                    <div class="stat-value" id="monster-count">1/50</div>
-                </div>
-                <div class="stat-item">
-                    <div>LEVEL</div>
-                    <div class="stat-value" id="player-level">1</div>
-                </div>
-            </div>
             <div class="game-area">
+                <div class="stats-bar">
+                    <div class="stat-item">
+                        <div class="stat-value" id="ball-count">5</div>
+                        <div class="stat-label">BOLA AJAIB</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="monster-count">1</div>
+                        <div class="stat-label">MONSTER</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-value" id="player-level">1</div>
+                        <div class="stat-label">LEVEL</div>
+                    </div>
+                </div>
                 <div id="map-display">
-                    <!-- Tile map akan dimuat di sini -->
+                    <!-- Map tiles akan dimuat disini -->
                 </div>
             </div>
-            <button class="btn btn-secondary" onclick="showScreen('load-screen')">TIM</button>
-            <button class="btn" onclick="explore()">JELAJAHI</button>
+            <div class="footer-buttons">
+                <button class="btn btn-secondary" onclick="showScreen('load-screen')">
+                    👥 TIM SAYA
+                </button>
+                <button class="btn" onclick="explore()">
+                    🚀 JELAJAHI AREA
+                </button>
+            </div>
         </div>
 
-        <!-- Layar Battle -->
+        <!-- BATTLE SCREEN -->
         <div id="battle-screen" class="screen">
             <div class="header">
                 ⚔️ PERTEMPURAN ⚔️
             </div>
             <div class="game-area">
-                <div id="battle-display">
+                <div class="battle-area">
                     <div class="enemy-area">
                         <div id="enemy-monster" class="monster-battle enemy-monster">
                             <div class="monster-img">?</div>
-                            <div>HP: <span id="enemy-hp">100</span>/100</div>
+                            <div style="font-weight: bold; margin: 10px 0;" id="enemy-name">Musuh</div>
+                            <div>HP: <span id="enemy-hp">100</span>/<span id="enemy-max-hp">100</span></div>
                             <div class="hp-bar">
                                 <div id="enemy-hp-fill" class="hp-fill enemy-hp" style="width: 100%"></div>
                             </div>
                         </div>
                     </div>
+                    
                     <div class="player-area">
                         <div id="player-monster" class="monster-battle player-monster">
                             <div class="monster-img">🐲</div>
-                            <div>HP: <span id="player-hp">100</span>/100</div>
+                            <div style="font-weight: bold; margin: 10px 0;" id="player-name">Monster Saya</div>
+                            <div>HP: <span id="player-hp">100</span>/<span id="player-max-hp">100</span></div>
                             <div class="hp-bar">
                                 <div id="player-hp-fill" class="hp-fill player-hp" style="width: 100%"></div>
                             </div>
                         </div>
                     </div>
                 </div>
+                
                 <div id="battle-menu">
-                    <button class="btn" onclick="playerAttack()">SERANG ⚔️</button>
-                    <button class="btn" onclick="useSpecial()">SPESIAL ✨</button>
-                    <button class="btn btn-secondary" onclick="switchMonster()">GANTI 🔄</button>
-                    <button class="btn" onclick="tryCapture()">TANGKAP 🎯</button>
-                    <button class="btn btn-secondary" onclick="fleeBattle()">KABUR 🏃</button>
-                    <button class="btn" onclick="useItem()">ITEM 🎒</button>
+                    <button class="btn" onclick="playerAttack()">
+                        ⚔️ SERANG
+                    </button>
+                    <button class="btn" onclick="useSpecial()">
+                        ✨ SPESIAL
+                    </button>
+                    <button class="btn btn-secondary" onclick="switchMonster()">
+                        🔄 GANTI
+                    </button>
+                    <button class="btn" onclick="tryCapture()">
+                        🎯 TANGKAP
+                    </button>
+                    <button class="btn btn-secondary" onclick="fleeBattle()">
+                        🏃 KABUR
+                    </button>
+                    <button class="btn btn-success" onclick="useItem()">
+                        💊 PULIHKAN
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Layar Capture -->
+        <!-- CAPTURE SCREEN -->
         <div id="capture-screen" class="screen">
             <div class="header">
-                🎯 TANGKAP MONSTER! 🎯
+                🎯 TANGKAP MONSTER
             </div>
             <div class="game-area">
-                <div style="text-align: center; padding: 40px 20px;">
-                    <div id="capture-animation" style="font-size: 64px; margin-bottom: 20px;">🎯</div>
-                    <h2 id="capture-result"></h2>
-                    <p id="capture-message" style="margin: 20px 0; color: #ccc;"></p>
+                <div style="text-align: center; padding: 40px 20px; flex: 1; display: flex; flex-direction: column; justify-content: center;">
+                    <div id="capture-animation" style="font-size: 5rem; margin-bottom: 30px; animation: pulse 1s infinite;">🎯</div>
+                    <h1 id="capture-result" style="color: #e94560; margin-bottom: 20px;"></h1>
+                    <p id="capture-message" style="font-size: 1.2rem; color: #ccc; line-height: 1.5;"></p>
                 </div>
             </div>
-            <button class="btn" onclick="continueAfterCapture()">LANJUT</button>
+            <div class="footer-buttons">
+                <button class="btn" onclick="continueAfterCapture()">
+                    ▶️ LANJUT
+                </button>
+            </div>
         </div>
 
-        <!-- Layar Switch Monster -->
+        <!-- SWITCH MONSTER SCREEN -->
         <div id="switch-screen" class="screen">
             <div class="header">
-                🔄 PILIH MONSTER 🔄
+                🔄 GANTI MONSTER
             </div>
             <div class="game-area">
                 <div id="switch-list" class="monster-grid">
-                    <!-- Monster untuk switch akan dimuat di sini -->
+                    <!-- Monster untuk switch akan dimuat disini -->
                 </div>
             </div>
-            <button class="btn btn-secondary" onclick="showScreen('battle-screen')">BATAL</button>
+            <div class="footer-buttons">
+                <button class="btn btn-secondary" onclick="showScreen('battle-screen')">
+                    ❌ BATAL
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
-        // Data Game
+        // ==================== GAME DATA ====================
         let gameState = {
             playerName: "Hunter",
             level: 1,
             balls: 5,
             monsters: [],
-            currentMonster: null,
+            currentMonster: 0,
             currentEnemy: null,
-            currentLocation: 0,
+            currentLocation: 12,
             inBattle: false,
             battleTurn: 'player'
         };
 
-        // Data Monster
         const monsterTypes = [
             { id: 1, name: "Fire Drake", emoji: "🐲", type: "fire", hp: 100, attack: 20, defense: 15 },
             { id: 2, name: "Aqua Serpent", emoji: "🐍", type: "water", hp: 90, attack: 18, defense: 20 },
@@ -461,15 +681,14 @@
             { id: 8, name: "Light Phoenix", emoji: "🔥", type: "light", hp: 88, attack: 24, defense: 14 }
         ];
 
-        // Inisialisasi Game
+        // ==================== GAME FUNCTIONS ====================
         function startGame() {
-            // Reset game state
             gameState = {
                 playerName: "Hunter",
                 level: 1,
                 balls: 5,
                 monsters: [{
-                    id: 1,
+                    id: Date.now(),
                     typeId: 1,
                     name: "Fire Drake",
                     emoji: "🐲",
@@ -487,103 +706,116 @@
                 battleTurn: 'player'
             };
             
-            // Simpan ke localStorage
             saveGame();
-            
-            // Pindah ke layar load
-            showScreen('load-screen');
             updateMonsterList();
+            updateStats();
+            showScreen('load-screen');
         }
 
-        // Fungsi untuk menyimpan game
         function saveGame() {
             localStorage.setItem('monsterHuntSave', JSON.stringify(gameState));
         }
 
-        // Fungsi untuk memuat game
         function loadGame() {
-            const saved = localStorage.getItem('monsterHuntSave');
-            if (saved) {
-                gameState = JSON.parse(saved);
-                updateStats();
-                updateMonsterList();
-                return true;
+            try {
+                const saved = localStorage.getItem('monsterHuntSave');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    
+                    // Validasi data yang dimuat
+                    if (parsed && parsed.monsters && Array.isArray(parsed.monsters)) {
+                        gameState = parsed;
+                        
+                        // Pastikan ada monster minimal 1
+                        if (gameState.monsters.length === 0) {
+                            gameState.monsters = [{
+                                id: Date.now(),
+                                typeId: 1,
+                                name: "Fire Drake",
+                                emoji: "🐲",
+                                type: "fire",
+                                hp: 100,
+                                maxHp: 100,
+                                attack: 20,
+                                defense: 15,
+                                level: 1
+                            }];
+                        }
+                        
+                        updateMonsterList();
+                        updateStats();
+                        return true;
+                    }
+                }
+            } catch (e) {
+                console.error("Error loading game:", e);
             }
             return false;
         }
 
-        // Tampilkan layar
         function showScreen(screenId) {
-            // Sembunyikan semua layar
             document.querySelectorAll('.screen').forEach(screen => {
                 screen.classList.remove('active');
             });
-            
-            // Tampilkan layar yang dipilih
             document.getElementById(screenId).classList.add('active');
             
-            // Update stats jika perlu
             if (screenId === 'map-screen' || screenId === 'load-screen') {
                 updateStats();
             }
         }
 
-        // Update stats
         function updateStats() {
             document.getElementById('ball-count').textContent = gameState.balls;
-            document.getElementById('monster-count').textContent = `${gameState.monsters.length}/50`;
+            document.getElementById('monster-count').textContent = gameState.monsters.length;
             document.getElementById('player-level').textContent = gameState.level;
+            document.getElementById('total-monsters').textContent = gameState.monsters.length;
+            document.getElementById('ball-count-header').textContent = gameState.balls;
         }
 
-        // Update daftar monster
         function updateMonsterList() {
             const container = document.getElementById('monster-list');
             container.innerHTML = '';
             
             gameState.monsters.forEach((monster, index) => {
-                const monsterType = monsterTypes.find(m => m.id === monster.typeId) || monsterTypes[0];
                 const card = document.createElement('div');
                 card.className = 'monster-card';
                 card.innerHTML = `
                     <div class="monster-img">${monster.emoji}</div>
-                    <div style="margin-top: 5px; font-size: 0.9em;">${monster.name}</div>
-                    <div style="font-size: 0.8em; color: #e94560;">Lv. ${monster.level}</div>
-                    <div style="font-size: 0.7em;">HP: ${monster.hp}/${monster.maxHp}</div>
+                    <div style="font-weight: bold; font-size: 1.1rem;">${monster.name}</div>
+                    <div style="color: #2ecc71; margin: 5px 0;">Level ${monster.level}</div>
+                    <div style="font-size: 0.9rem; color: #ff6b8b;">HP: ${monster.hp}/${monster.maxHp}</div>
                 `;
                 card.onclick = () => selectMonster(index);
                 container.appendChild(card);
             });
             
-            // Tambah kartu untuk monster baru jika kurang dari 50
+            // Tambah kartu kosong untuk penangkapan baru
             if (gameState.monsters.length < 50) {
                 const addCard = document.createElement('div');
                 addCard.className = 'monster-card';
                 addCard.style.borderColor = '#2ecc71';
                 addCard.innerHTML = `
-                    <div class="monster-img" style="font-size: 24px;">+</div>
-                    <div style="margin-top: 5px; font-size: 0.9em;">Tangkap Baru</div>
-                    <div style="font-size: 0.7em; color: #2ecc71;">Kosong</div>
+                    <div class="monster-img" style="font-size: 2.5rem; color: #2ecc71;">+</div>
+                    <div style="font-weight: bold; color: #2ecc71;">TANGKAP BARU</div>
+                    <div style="color: #ccc; font-size: 0.9rem;">Slot: ${gameState.monsters.length}/50</div>
                 `;
                 addCard.onclick = enterMap;
                 container.appendChild(addCard);
             }
         }
 
-        // Pilih monster
         function selectMonster(index) {
             if (index < gameState.monsters.length) {
                 gameState.currentMonster = index;
-                alert(`Memilih ${gameState.monsters[index].name} sebagai monster aktif!`);
+                showMessage(`Memilih ${gameState.monsters[index].name} sebagai monster aktif!`);
             }
         }
 
-        // Masuk ke map
         function enterMap() {
             generateMap();
             showScreen('map-screen');
         }
 
-        // Generate map
         function generateMap() {
             const container = document.getElementById('map-display');
             container.innerHTML = '';
@@ -593,12 +825,15 @@
             for (let i = 0; i < 25; i++) {
                 const tile = document.createElement('div');
                 tile.className = 'map-tile';
+                
                 if (i === gameState.currentLocation) {
                     tile.classList.add('active');
                     tile.innerHTML = '⭐';
+                    tile.title = "Posisi Anda";
                 } else {
                     const randomLoc = locations[Math.floor(Math.random() * locations.length)];
                     tile.innerHTML = randomLoc;
+                    tile.title = `Lokasi ${i + 1}`;
                 }
                 
                 tile.onclick = () => moveToLocation(i);
@@ -606,38 +841,34 @@
             }
         }
 
-        // Pindah lokasi
         function moveToLocation(index) {
             gameState.currentLocation = index;
             generateMap();
             
-            // 30% chance menemukan monster
             if (Math.random() < 0.3 && !gameState.inBattle) {
-                startRandomBattle();
+                setTimeout(() => startRandomBattle(), 300);
             }
         }
 
-        // Jelajahi area
         function explore() {
             const newLocation = Math.floor(Math.random() * 25);
             gameState.currentLocation = newLocation;
             generateMap();
             
-            // 50% chance menemukan monster saat explore
             if (Math.random() < 0.5) {
-                startRandomBattle();
+                setTimeout(() => startRandomBattle(), 300);
+            } else if (Math.random() < 0.2) {
+                gameState.balls++;
+                updateStats();
+                showMessage("🎁 Anda menemukan 1 Bola Ajaib!");
             } else {
-                // 20% chance menemukan bola
-                if (Math.random() < 0.2) {
-                    gameState.balls++;
-                    updateStats();
-                    showMessage("Anda menemukan 1 Bola Ajaib!");
-                }
+                showMessage("Tidak ada yang ditemukan. Coba lagi!");
             }
         }
 
-        // Mulai pertempuran acak
         function startRandomBattle() {
+            if (gameState.inBattle) return;
+            
             const randomType = monsterTypes[Math.floor(Math.random() * monsterTypes.length)];
             gameState.currentEnemy = {
                 ...randomType,
@@ -646,27 +877,30 @@
             };
             
             gameState.inBattle = true;
+            gameState.battleTurn = 'player';
             
-            // Setup battle screen
+            // Setup battle UI
+            document.getElementById('enemy-name').textContent = gameState.currentEnemy.name;
             document.getElementById('enemy-monster').querySelector('.monster-img').textContent = gameState.currentEnemy.emoji;
             document.getElementById('enemy-hp').textContent = gameState.currentEnemy.hp;
+            document.getElementById('enemy-max-hp').textContent = gameState.currentEnemy.maxHp;
             document.getElementById('enemy-hp-fill').style.width = '100%';
             
-            // Update player monster
             const playerMonster = gameState.monsters[gameState.currentMonster];
             if (playerMonster) {
+                document.getElementById('player-name').textContent = playerMonster.name;
                 document.getElementById('player-monster').querySelector('.monster-img').textContent = playerMonster.emoji;
                 document.getElementById('player-hp').textContent = playerMonster.hp;
+                document.getElementById('player-max-hp').textContent = playerMonster.maxHp;
                 document.getElementById('player-hp-fill').style.width = `${(playerMonster.hp / playerMonster.maxHp) * 100}%`;
             }
             
             showScreen('battle-screen');
-            showMessage(`Wild ${gameState.currentEnemy.name} appeared!`);
+            setTimeout(() => showMessage(`Wild ${gameState.currentEnemy.name} appeared!`), 300);
         }
 
-        // Serang musuh
         function playerAttack() {
-            if (gameState.battleTurn !== 'player') return;
+            if (!gameState.inBattle || gameState.battleTurn !== 'player') return;
             
             const playerMonster = gameState.monsters[gameState.currentMonster];
             const damage = Math.max(5, playerMonster.attack - gameState.currentEnemy.defense / 2);
@@ -678,27 +912,21 @@
             document.getElementById('enemy-hp').textContent = gameState.currentEnemy.hp;
             document.getElementById('enemy-hp-fill').style.width = `${(gameState.currentEnemy.hp / gameState.currentEnemy.maxHp) * 100}%`;
             
-            // Animasi
-            document.getElementById('enemy-monster').classList.add('shake');
-            setTimeout(() => {
-                document.getElementById('enemy-monster').classList.remove('shake');
-            }, 500);
+            // Animation
+            const enemyElement = document.getElementById('enemy-monster');
+            enemyElement.classList.add('shake');
+            setTimeout(() => enemyElement.classList.remove('shake'), 500);
             
             showMessage(`${playerMonster.name} menyerang! Damage: ${damage}`);
             
-            // Cek jika musuh kalah
             if (gameState.currentEnemy.hp <= 0) {
-                setTimeout(() => {
-                    winBattle();
-                }, 1000);
+                setTimeout(winBattle, 1000);
             } else {
-                // Giliran musuh
                 gameState.battleTurn = 'enemy';
-                setTimeout(() => enemyAttack(), 1500);
+                setTimeout(enemyAttack, 1500);
             }
         }
 
-        // Serangan musuh
         function enemyAttack() {
             if (!gameState.inBattle) return;
             
@@ -712,52 +940,42 @@
             document.getElementById('player-hp').textContent = playerMonster.hp;
             document.getElementById('player-hp-fill').style.width = `${(playerMonster.hp / playerMonster.maxHp) * 100}%`;
             
-            // Animasi
-            document.getElementById('player-monster').classList.add('shake');
-            setTimeout(() => {
-                document.getElementById('player-monster').classList.remove('shake');
-            }, 500);
+            // Animation
+            const playerElement = document.getElementById('player-monster');
+            playerElement.classList.add('shake');
+            setTimeout(() => playerElement.classList.remove('shake'), 500);
             
             showMessage(`${gameState.currentEnemy.name} menyerang! Damage: ${damage}`);
             
-            // Cek jika player kalah
             if (playerMonster.hp <= 0) {
-                setTimeout(() => {
-                    loseBattle();
-                }, 1000);
+                setTimeout(loseBattle, 1000);
             } else {
-                // Giliran player
                 gameState.battleTurn = 'player';
             }
         }
 
-        // Gunakan skill spesial
         function useSpecial() {
-            if (gameState.battleTurn !== 'player') return;
+            if (!gameState.inBattle || gameState.battleTurn !== 'player') return;
             
             const playerMonster = gameState.monsters[gameState.currentMonster];
-            const damage = playerMonster.attack * 1.5;
+            const damage = Math.floor(playerMonster.attack * 1.8);
             
             gameState.currentEnemy.hp -= damage;
             gameState.currentEnemy.hp = Math.max(0, gameState.currentEnemy.hp);
             
-            // Update UI
             document.getElementById('enemy-hp').textContent = gameState.currentEnemy.hp;
             document.getElementById('enemy-hp-fill').style.width = `${(gameState.currentEnemy.hp / gameState.currentEnemy.maxHp) * 100}%`;
             
-            showMessage(`${playerMonster.name} menggunakan Special Attack! Damage: ${damage}`);
+            showMessage(`${playerMonster.name} menggunakan SPECIAL ATTACK! Damage: ${damage}`);
             
             if (gameState.currentEnemy.hp <= 0) {
-                setTimeout(() => {
-                    winBattle();
-                }, 1000);
+                setTimeout(winBattle, 1000);
             } else {
                 gameState.battleTurn = 'enemy';
-                setTimeout(() => enemyAttack(), 1500);
+                setTimeout(enemyAttack, 1500);
             }
         }
 
-        // Ganti monster
         function switchMonster() {
             if (gameState.monsters.length <= 1) {
                 showMessage("Anda hanya memiliki 1 monster!");
@@ -774,22 +992,25 @@
                 card.className = 'monster-card';
                 card.innerHTML = `
                     <div class="monster-img">${monster.emoji}</div>
-                    <div style="margin-top: 5px; font-size: 0.9em;">${monster.name}</div>
-                    <div style="font-size: 0.8em; color: #e94560;">HP: ${monster.hp}/${monster.maxHp}</div>
+                    <div style="font-weight: bold;">${monster.name}</div>
+                    <div style="color: #ff6b8b; margin: 5px 0;">HP: ${monster.hp}/${monster.maxHp}</div>
+                    <div style="color: #2ecc71;">Level ${monster.level}</div>
                 `;
                 card.onclick = () => {
                     gameState.currentMonster = index;
                     showScreen('battle-screen');
-                    showMessage(`Beralih ke ${monster.name}!`);
                     
-                    // Update UI
-                    document.getElementById('player-monster').querySelector('.monster-img').textContent = monster.emoji;
-                    document.getElementById('player-hp').textContent = monster.hp;
-                    document.getElementById('player-hp-fill').style.width = `${(monster.hp / monster.maxHp) * 100}%`;
+                    const newMonster = gameState.monsters[index];
+                    document.getElementById('player-name').textContent = newMonster.name;
+                    document.getElementById('player-monster').querySelector('.monster-img').textContent = newMonster.emoji;
+                    document.getElementById('player-hp').textContent = newMonster.hp;
+                    document.getElementById('player-max-hp').textContent = newMonster.maxHp;
+                    document.getElementById('player-hp-fill').style.width = `${(newMonster.hp / newMonster.maxHp) * 100}%`;
                     
-                    // Musuh menyerang setelah switch
+                    showMessage(`Beralih ke ${newMonster.name}!`);
+                    
                     gameState.battleTurn = 'enemy';
-                    setTimeout(() => enemyAttack(), 1000);
+                    setTimeout(enemyAttack, 1000);
                 };
                 container.appendChild(card);
             });
@@ -797,8 +1018,9 @@
             showScreen('switch-screen');
         }
 
-        // Coba tangkap monster
         function tryCapture() {
+            if (!gameState.inBattle) return;
+            
             if (gameState.balls <= 0) {
                 showMessage("Anda kehabisan Bola Ajaib!");
                 return;
@@ -807,19 +1029,19 @@
             gameState.balls--;
             updateStats();
             
-            const captureChance = (gameState.currentEnemy.hp / gameState.currentEnemy.maxHp) * 0.5;
+            const captureChance = 0.3 + (0.5 * (1 - gameState.currentEnemy.hp / gameState.currentEnemy.maxHp));
             
-            // Animasi
-            document.getElementById('enemy-monster').classList.add('capture');
+            // Animation
+            const enemyElement = document.getElementById('enemy-monster');
+            enemyElement.classList.add('capture');
             
             setTimeout(() => {
                 if (Math.random() < captureChance) {
-                    // Berhasil menangkap
+                    // Success
                     document.getElementById('capture-result').textContent = "SUKSES!";
                     document.getElementById('capture-message').textContent = `Anda menangkap ${gameState.currentEnemy.name}!`;
-                    document.getElementById('capture-animation').textContent = "✅";
+                    document.getElementById('capture-animation').textContent = "✅🎉";
                     
-                    // Tambah monster ke koleksi
                     if (gameState.monsters.length < 50) {
                         const newMonster = {
                             id: Date.now(),
@@ -834,29 +1056,31 @@
                             level: 1
                         };
                         gameState.monsters.push(newMonster);
-                        showMessage(`${gameState.currentEnemy.name} telah ditambahkan ke koleksi!`);
+                        updateMonsterList();
+                        showMessage(`${gameState.currentEnemy.name} ditambahkan ke koleksi!`);
                     } else {
-                        document.getElementById('capture-message').textContent += " Koleksi penuh!";
+                        document.getElementById('capture-message').textContent += "\nKoleksi penuh (50/50)!";
                     }
                     
                     gameState.inBattle = false;
                 } else {
-                    // Gagal menangkap
+                    // Failed
                     document.getElementById('capture-result').textContent = "GAGAL!";
-                    document.getElementById('capture-message').textContent = `${gameState.currentEnemy.name} lolos!`;
-                    document.getElementById('capture-animation').textContent = "❌";
+                    document.getElementById('capture-message').textContent = `${gameState.currentEnemy.name} lolos dari Bola Ajaib!`;
+                    document.getElementById('capture-animation').textContent = "❌😢";
                     
-                    // Musuh menyerang setelah gagal tangkap
                     gameState.battleTurn = 'enemy';
-                    setTimeout(() => enemyAttack(), 1000);
+                    setTimeout(enemyAttack, 1000);
                 }
                 
+                enemyElement.classList.remove('capture');
                 showScreen('capture-screen');
             }, 1000);
         }
 
-        // Kabur dari pertempuran
         function fleeBattle() {
+            if (!gameState.inBattle) return;
+            
             if (Math.random() < 0.7) {
                 gameState.inBattle = false;
                 showMessage("Anda berhasil kabur!");
@@ -864,68 +1088,65 @@
             } else {
                 showMessage("Gagal kabur!");
                 gameState.battleTurn = 'enemy';
-                setTimeout(() => enemyAttack(), 1000);
+                setTimeout(enemyAttack, 1000);
             }
         }
 
-        // Gunakan item
         function useItem() {
+            if (!gameState.inBattle) return;
+            
             const playerMonster = gameState.monsters[gameState.currentMonster];
-            const healAmount = 30;
+            const healAmount = 40;
             
             playerMonster.hp = Math.min(playerMonster.maxHp, playerMonster.hp + healAmount);
             
-            // Update UI
             document.getElementById('player-hp').textContent = playerMonster.hp;
             document.getElementById('player-hp-fill').style.width = `${(playerMonster.hp / playerMonster.maxHp) * 100}%`;
             
-            showMessage(`Menggunakan Potion! HP pulih ${healAmount} points`);
+            showMessage(`Menggunakan Potion! HP +${healAmount}`);
             
-            // Giliran musuh
             gameState.battleTurn = 'enemy';
-            setTimeout(() => enemyAttack(), 1500);
+            setTimeout(enemyAttack, 1500);
         }
 
-        // Menang pertempuran
         function winBattle() {
-            showMessage(`Anda mengalahkan ${gameState.currentEnemy.name}!`);
+            showMessage(`Mengalahkan ${gameState.currentEnemy.name}!`);
             gameState.inBattle = false;
             
-            // Gain XP
-            gameState.monsters[gameState.currentMonster].level++;
-            gameState.monsters[gameState.currentMonster].maxHp += 10;
-            gameState.monsters[gameState.currentMonster].attack += 2;
-            gameState.monsters[gameState.currentMonster].defense += 1;
-            gameState.monsters[gameState.currentMonster].hp = gameState.monsters[gameState.currentMonster].maxHp;
+            // Reward
+            const playerMonster = gameState.monsters[gameState.currentMonster];
+            playerMonster.level++;
+            playerMonster.maxHp += 15;
+            playerMonster.attack += 3;
+            playerMonster.defense += 2;
+            playerMonster.hp = playerMonster.maxHp;
             
-            // Reward bola
             gameState.balls += Math.floor(Math.random() * 3) + 1;
             updateStats();
             
             setTimeout(() => {
                 showScreen('map-screen');
-                showMessage("Monster Anda naik level!");
+                showMessage(`${playerMonster.name} naik ke level ${playerMonster.level}!`);
             }, 2000);
         }
 
-        // Kalah pertempuran
         function loseBattle() {
-            showMessage(`Anda kalah! ${gameState.monsters[gameState.currentMonster].name} hilang!`);
+            const lostMonster = gameState.monsters[gameState.currentMonster];
+            showMessage(`Anda kalah! ${lostMonster.name} hilang!`);
             
-            // Hapus monster yang digunakan
             gameState.monsters.splice(gameState.currentMonster, 1);
             
-            // Reset ke monster pertama jika ada
-            if (gameState.monsters.length > 0) {
-                gameState.currentMonster = 0;
-            } else {
-                // Game over jika tidak ada monster
-                alert("GAME OVER! Tidak ada monster tersisa.");
-                startGame();
+            if (gameState.monsters.length === 0) {
+                setTimeout(() => {
+                    alert("GAME OVER! Semua monster hilang.");
+                    startGame();
+                }, 1500);
                 return;
             }
             
+            gameState.currentMonster = Math.max(0, gameState.currentMonster - 1);
             gameState.inBattle = false;
+            
             updateMonsterList();
             updateStats();
             
@@ -934,7 +1155,6 @@
             }, 2000);
         }
 
-        // Lanjut setelah capture
         function continueAfterCapture() {
             if (gameState.inBattle) {
                 showScreen('battle-screen');
@@ -943,45 +1163,56 @@
             }
         }
 
-        // Tampilkan pesan
-        function showMessage(message) {
-            // Buat elemen pesan sementara
-            const messageEl = document.createElement('div');
-            messageEl.style.cssText = `
-                position: fixed;
-                top: 50%;
-                left: 50%;
-                transform: translate(-50%, -50%);
-                background: rgba(0,0,0,0.9);
-                color: white;
-                padding: 20px;
-                border-radius: 10px;
-                border: 3px solid #e94560;
-                z-index: 1000;
-                text-align: center;
-                max-width: 80%;
-                font-weight: bold;
-            `;
-            messageEl.textContent = message;
-            document.body.appendChild(messageEl);
+        function showMessage(text) {
+            // Hapus message box sebelumnya
+            const existing = document.querySelector('.message-box');
+            if (existing) existing.remove();
+            
+            const messageBox = document.createElement('div');
+            messageBox.className = 'message-box';
+            messageBox.textContent = text;
+            
+            document.body.appendChild(messageBox);
             
             setTimeout(() => {
-                document.body.removeChild(messageEl);
+                if (messageBox.parentNode) {
+                    messageBox.parentNode.removeChild(messageBox);
+                }
             }, 2000);
         }
 
-        // Load game saat halaman dimuat
+        // ==================== INITIALIZATION ====================
         window.onload = function() {
+            // Preload game
             if (!loadGame()) {
-                // Game baru
-                showScreen('start-screen');
-            } else {
-                showScreen('load-screen');
+                startGame();
             }
+            
+            // Setup event listeners untuk mobile
+            setupMobileEvents();
+            
+            // Auto-save setiap 30 detik
+            setInterval(saveGame, 30000);
+            
+            console.log("Game loaded successfully!");
         };
 
-        // Simpan game secara berkala
-        setInterval(saveGame, 30000);
+        function setupMobileEvents() {
+            // Prevent zoom on double tap
+            let lastTouchEnd = 0;
+            document.addEventListener('touchend', function(event) {
+                const now = (new Date()).getTime();
+                if (now - lastTouchEnd <= 300) {
+                    event.preventDefault();
+                }
+                lastTouchEnd = now;
+            }, false);
+            
+            // Prevent context menu on long press
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+        }
     </script>
 </body>
 </html>
